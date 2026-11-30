@@ -15,7 +15,7 @@ app.use(
 	cors({
 		origin: process.env.FRONTEND_URL,
 		credentials: true,
-		methods: ["GET", "POST"],
+		methods: ["GET", "POST", "PUT"],
 	}),
 );
 
@@ -147,6 +147,48 @@ app.post("/getData", isLoggedin, async (req, res) => {
 		return res.status(500).json({
 			message: "Something went wrong, failed to fetch user data!",
 		});
+	}
+});
+
+//QUERY OPERATORS
+// comperesion operators
+app.get('/getSpecificUser', async (req, res) => {
+	try {
+		const specific = await user.find({name: {$eq: "Anmol"}})
+		return res.status(200).json(specific)
+	} catch (error) {
+		return res.status(500).json({
+			message: "Something went wrong, failed to fetch user data!",
+		}); 
+	}
+})
+
+app.put("/update/:email", isLoggedin, async (req, res) => {
+	try {
+		if (req.user.email !== req.params.email) {
+			return res.status(403).json({ message: "You can only update your own account." });
+		}
+
+		const { newName } = req.body || {};
+		if (typeof newName !== "string" || !newName.trim()) {
+			return res.status(400).json({ message: "A valid name is required." });
+		}
+
+		const updatedUser = await user.findOneAndUpdate(
+			{ email: req.params.email },
+			{ $set: { name: newName.trim() } },
+			{ new: true, runValidators: true },
+		);
+		if (!updatedUser) {
+			return res.status(404).json({ message: "User not found." });
+		}
+
+		return res.status(200).json({
+			message: "User updated successfully.",
+			user: { name: updatedUser.name, email: updatedUser.email },
+		});
+	} catch (error) {
+		return res.status(500).json({ message: "Failed to update user data." });
 	}
 });
 
