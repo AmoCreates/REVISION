@@ -15,7 +15,7 @@ app.use(
 	cors({
 		origin: process.env.FRONTEND_URL,
 		credentials: true,
-		methods: ["GET", "POST", "PUT"],
+		methods: ["GET", "POST", "PUT", "DELETE"],
 	}),
 );
 
@@ -173,7 +173,7 @@ app.put("/update/:email", isLoggedin, async (req, res) => {
 		if (typeof newName !== "string" || !newName.trim()) {
 			return res.status(400).json({ message: "A valid name is required." });
 		}
-
+	
 		const updatedUser = await user.findOneAndUpdate(
 			{ email: req.params.email },
 			{ $set: { name: newName.trim() } },
@@ -189,6 +189,25 @@ app.put("/update/:email", isLoggedin, async (req, res) => {
 		});
 	} catch (error) {
 		return res.status(500).json({ message: "Failed to update user data." });
+	}
+});
+
+app.delete("/delete/:email", isLoggedin, async (req, res) => {
+	try {
+		if (req.user.email !== req.params.email) {
+			return res.status(403).json({ message: "You can only delete your own account." });
+		}
+
+		const deletedUser = await user.findOneAndDelete({
+			email: req.params.email,
+		});
+		if (!deletedUser) {
+			return res.status(404).json({ message: "User not found." });
+		}
+
+		return res.status(200).json({ message: "User deleted successfully." });
+	} catch (error) {
+		return res.status(500).json({ message: "Failed to delete user data." });
 	}
 });
 
