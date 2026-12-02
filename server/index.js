@@ -43,6 +43,37 @@ app.get("/search", (req, res) => {
 	res.json(query);
 });
 
+app.post("/login", async (req, res) => {
+	try {
+		const { email, password } = await req.body;
+		if (!email || !password) {
+			return res
+				.status(400)
+				.json({ message: "All credentials are required." });
+		}
+		const person = await user.findOne({email});
+		if (!person) {
+			return res.status(400).json({
+				message: "Either email or password is invalid.",
+			});
+		}
+
+		if (person.password !== password) {
+			return res.status(400).json({
+				message: "Either email or password is invalid.",
+			});
+		}
+
+		person.loggedin = true;
+		await person.save();
+		return res.status(200).json({ message: "Login successful!" });
+	} catch (error) {
+		return res.status(500).json({
+			message: "Something went wrong, login failed!",
+		});
+	}
+});
+
 app.post("/signup", async (req, res) => {
 	try {
 		const { username, mobile, email, password, confirmPassword } =
@@ -79,37 +110,6 @@ app.post("/signup", async (req, res) => {
 	}
 });
 
-app.post("/login", async (req, res) => {
-	try {
-		const { email, password } = await req.body;
-		if (!email || !password) {
-			return res
-				.status(400)
-				.json({ message: "All credentials are required." });
-		}
-		const person = await user.findOne({email});
-		if (!person) {
-			return res.status(400).json({
-				message: "Either email or password is invalid.",
-			});
-		}
-
-		if (person.password !== password) {
-			return res.status(400).json({
-				message: "Either email or password is invalid.",
-			});
-		}
-
-		person.loggedin = true;
-		await person.save();
-		return res.status(200).json({ message: "Login successful!" });
-	} catch (error) {
-		return res.status(500).json({
-			message: "Something went wrong, login failed!",
-		});
-	}
-});
-
 const isLoggedin = async (req, res, next) => {
 	try {
 		const { email, password } = req.body || {};
@@ -139,6 +139,19 @@ const isLoggedin = async (req, res, next) => {
 	}
 };
 
+//QUERY OPERATORS
+// comperesion operators
+app.get('/getSpecificUser', async (req, res) => {
+	try {
+		const specific = await user.find({name: {$neq: "Anmol"}})
+		return res.status(200).json(specific)
+	} catch (error) {
+		return res.status(500).json({
+			message: "Something went wrong, failed to fetch user data!",
+		}); 
+	}
+})
+
 app.post("/getData", isLoggedin, async (req, res) => {
 	try {
 		const { name, mobile, email } = req.user;
@@ -149,19 +162,6 @@ app.post("/getData", isLoggedin, async (req, res) => {
 		});
 	}
 });
-
-//QUERY OPERATORS
-// comperesion operators
-app.get('/getSpecificUser', async (req, res) => {
-	try {
-		const specific = await user.find({name: {$eq: "Anmol"}})
-		return res.status(200).json(specific)
-	} catch (error) {
-		return res.status(500).json({
-			message: "Something went wrong, failed to fetch user data!",
-		}); 
-	}
-})
 
 app.put("/update/:email", isLoggedin, async (req, res) => {
 	try {
