@@ -7,7 +7,7 @@ import userRouter from "./routes/userRouter.js";
 dotenv.config({ path: "./.env" });
 
 const app = express();
-const port = process.env.PORT;
+const port = process.env.PORT || 8000;
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
