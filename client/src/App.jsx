@@ -19,7 +19,7 @@ export default function App() {
 	const signup = async () => {
 		try {
 			const { data } = await axios.post(
-				"http://localhost:3000/api/signup",
+				"http://localhost:3000/api/auth/signup",
 				formData,
 				{
 					withCredentials: true,
@@ -47,7 +47,7 @@ export default function App() {
 				return;
 			}
 			const { data } = await axios.post(
-				"http://localhost:3000/api/login",
+				"http://localhost:3000/api/auth/login",
 				formData,
 				{
 					withCredentials: true,

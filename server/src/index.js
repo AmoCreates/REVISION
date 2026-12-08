@@ -4,6 +4,7 @@ import cors from "cors";
 import "dotenv/config";
 import dbConnect from "./config/connection.db.js";
 import userRouter from "./routes/userRouter.js";
+import authRouter from "./routes/authRouter.js";
 dotenv.config({ path: "./.env" });
 
 const app = express();
@@ -41,6 +42,7 @@ app.get("/", (req, res) => {
 
 
 app.use("/api", userRouter);
+app.use('/api/auth', authRouter)
 
 app.listen(port, async () => {
 	await dbConnect();
