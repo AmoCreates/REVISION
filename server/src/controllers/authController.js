@@ -1,4 +1,5 @@
 import user from "../models/user.model.js";
+import bcrypt from 'bcryptjs'
 
 export const login = async (req, res) => {
 	try {
@@ -53,11 +54,13 @@ export const signup = async (req, res) => {
 				message: "Email already exists.",
 			});
 
+		const hassedPassword = await bcrypt.hash(password, 12);
+
 		await user.create({
 			name: username,
 			email,
 			mobile,
-			password,
+			password: hassedPassword,
 		});
 		return res.status(201).json({ message: "Signup successful!" });
 	} catch (error) {
